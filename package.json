@@ -1,0 +1,21 @@
+{
+  "name": "genmagic-obsidian",
+  "version": "1.0.0",
+  "description": "GenMagic for Obsidian: images, short videos and read-aloud audio in your notes.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit --skipLibCheck",
+    "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "builtin-modules": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.14.4",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.3"
+  }
+}
