@@ -1,6 +1,6 @@
 # GenMagic for Obsidian
 
-Put AI images, short videos and read-aloud audio into your notes with [GenMagic](https://genmagic.co/?utm_source=obsidian&utm_medium=readme): 60+ image models, 30+ video models (Veo, Kling, Seedance, Wan and more) and natural voices, each with its price shown before you generate.
+Put AI images, short videos and read-aloud audio into your notes with [GenMagic](https://genmagic.co/?utm_source=obsidian&utm_medium=readme): 60+ image models, 30+ video models (Veo 3.1, Seedance 2.5, Wan 3.0, Grok Imagine and more) and natural voices, each with its price shown before you generate.
 
 ## Commands
 
@@ -12,7 +12,7 @@ There is also a ribbon button for Generate image. No hotkeys are set; add your o
 
 ## Account and cost
 
-**This plugin needs a GenMagic account, and generating costs money.** Sign in with GenMagic in the plugin's settings (it opens genmagic.co in your browser; you can create a free account there, and new verified accounts get a small starter credit), or paste an API key from your GenMagic account. After the starter credit you pay per result from your GenMagic balance, with no subscription; every model's price is listed in the plugin and at [genmagic.co/models](https://genmagic.co/models). The plugin itself is free and open source (MIT).
+**This plugin needs a GenMagic account, and generating costs money.** Sign in with GenMagic in the plugin's settings (it opens genmagic.co in your browser; you can create a free account there, and new verified accounts get a small starter credit), or paste an API key from [genmagic.co/get-api-key](https://genmagic.co/get-api-key). After the starter credit you pay per result from your non-expiring GenMagic balance ([top-up packs from $5](https://genmagic.co/pricing#top-ups), no subscription); every model's price is listed in the plugin and at [genmagic.co/models](https://genmagic.co/models). The plugin itself is free and open source (MIT).
 
 ## Privacy and network use
 
