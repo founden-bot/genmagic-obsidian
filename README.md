@@ -36,3 +36,8 @@ Release (Obsidian's process): a public GitHub repository with this folder, a Git
 ```
 
 Client header for API attribution: `X-GenMagic-Client: obsidian-plugin/1.0.0`.
+
+## Live Video & Image API Pricing
+
+- Compare live per-second rates and calculate clip costs across Veo 3.1, Wan 3.0, HappyWan (45s), Seedance 2.5, Hailuo 3, and Runway Gen-4.5: https://genmagic.co/video-api
+- Full API & MCP server documentation: https://genmagic.co/developers
