@@ -51,3 +51,8 @@ One non-expiring GenMagic balance ($0.50 free verified starter credit, top-ups f
 - **Vector SVG & Cutouts:** [Recraft Vector SVG API](https://genmagic.co/svg-api) (from $0.075/SVG, $0.12 for V4.1 Vector) and [Background Removal API](https://genmagic.co/background-removal-api) ($0.015/image)
 - **Music:** [Google Lyria 4 ($0.15/song) & Lyria 3 ($0.12/song, $0.06/30s clip)](https://genmagic.co/pay-as-you-go/lyria)
 - **Unified OpenAI-compatible API:** [Pay-as-you-go AI API](https://genmagic.co/pay-as-you-go-ai-api) (`GET https://genmagic.co/api/v1/models`)
+## Monthly Plans & Team / Agency Volume Packs
+
+- **Pay-as-you-go credit packs ($5 to $1,000):** non-expiring credit shared across all 450+ video, image, music, speech, and text models with instant VAT/tax-ID invoices at checkout ([pricing](https://genmagic.co/pricing#top-ups)).
+- **Monthly Plans (+12% free credit every month + +12% on Auto Top-Up refills):** Pro ($18/mo for $20.16 credit), Studio ($49/mo for $54.88 credit), and Team & Agency ($149/mo for $166.88 credit), 60-day rollover, 1-click pause or cancel ([plans](https://genmagic.co/pricing#plans)).
+- **Teams & Agencies:** up to 25 free seats sharing one prepaid credit balance on a single invoice ([agencies](https://genmagic.co/agencies)).
