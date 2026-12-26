@@ -1,9 +1,9 @@
 {
   "id": "genmagic",
   "name": "GenMagic",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.6.0",
-  "description": "Generate images and short videos from a prompt and read notes aloud, with 60+ AI image models, 30+ video models and natural voices. Pay per use with a GenMagic account.",
+  "description": "Generate images, short videos, music (Lyria 4), voiceovers, and multi-item batches from your notes with 470+ AI models on one GenMagic balance.",
   "author": "GenMagic",
   "authorUrl": "https://genmagic.co",
   "isDesktopOnly": false

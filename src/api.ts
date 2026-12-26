@@ -6,9 +6,9 @@ import { requestUrl, type RequestUrlResponse } from "obsidian";
 
 export const SITE = "https://genmagic.co";
 const API = `${SITE}/api/v1`;
-export const CLIENT = "obsidian-plugin/1.0.0";
+export const CLIENT = "obsidian-plugin/1.1.0";
 
-export type Kind = "image" | "video" | "speech";
+export type Kind = "image" | "video" | "speech" | "music";
 export type Model = { id: string; name: string; price?: number; unit?: string };
 
 /** A GenMagic page, tagged so visits from Obsidian are counted as Obsidian's. */
@@ -73,7 +73,7 @@ async function call(token: string, path: string, init: { method?: string; body?:
 
 /** GenMagic's models of one kind, cheapest first. Public: no sign-in needed. */
 export async function loadModels(kind: Kind): Promise<Model[]> {
-	const query = kind === "speech" ? "audio_kind=speech" : `category=${kind}`;
+	const query = kind === "speech" || kind === "music" ? `audio_kind=${kind}` : `category=${kind}`;
 	const res = await requestUrl({ url: `${API}/models?${query}`, headers: { "X-GenMagic-Client": CLIENT }, throw: false });
 	if (res.status >= 400) throw new GenMagicError("Could not load GenMagic's models. Check your connection.");
 	const body = res.json as {
@@ -147,6 +147,124 @@ export async function makeImage(token: string, input: { prompt: string; model: s
 export async function makeSpeech(token: string, input: { text: string; model: string; voice: string }): Promise<Made> {
 	const res = await call(token, "/audio/speech", { method: "POST", body: { input: input.text, voice: input.voice, ...(input.model ? { model: input.model } : {}) } }, "audio");
 	return { bytes: res.arrayBuffer, extension: extensionOf(res.headers["content-type"], "mp3"), ...metering(res) };
+}
+
+export async function makeMusic(token: string, input: { prompt: string; model: string }): Promise<Made> {
+	const res = await call(token, "/audio/music", { method: "POST", body: { prompt: input.prompt, ...(input.model ? { model: input.model } : {}) } }, "music");
+	return { bytes: res.arrayBuffer, extension: extensionOf(res.headers["content-type"], "mp3"), ...metering(res) };
+}
+
+/** Splits Markdown lines or bulleted/numbered scene lists into clean prompts for the Batch API. */
+export function parseBatchPrompts(raw: string): string[] {
+	return raw
+		.split(/\r?\n/)
+		.map((line) => line.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, "").trim())
+		.filter((line) => line.length > 0);
+}
+
+export type BatchEstimate = {
+	model: string;
+	items: number;
+	maxItems: number;
+	estimatedTotalCents: number;
+	balanceCents: number | null;
+	covered: boolean | null;
+};
+
+export type BatchInput = {
+	type: "image" | "video";
+	prompts: string[];
+	model: string;
+	aspectRatio?: string;
+	maxTotalCents?: number;
+};
+
+export async function estimateBatch(token: string, input: BatchInput): Promise<BatchEstimate> {
+	const body: Record<string, unknown> = {
+		type: input.type,
+		items: input.prompts.map((prompt) => ({ prompt })),
+		estimate_only: true,
+		...(input.model ? { model: input.model } : {}),
+		...(input.aspectRatio ? { aspect_ratio: input.aspectRatio } : {}),
+		...(input.maxTotalCents && input.maxTotalCents > 0 ? { max_total_cents: Math.round(input.maxTotalCents) } : {}),
+	};
+	const res = await call(token, "/batches", { method: "POST", body }, "batch estimate");
+	const j = res.json as {
+		model?: string;
+		items?: number;
+		max_items?: number;
+		estimated_total_cents?: number;
+		balance_cents?: number;
+		covered?: boolean;
+	};
+	return {
+		model: j.model ?? input.model ?? "auto",
+		items: Number(j.items ?? input.prompts.length),
+		maxItems: Number(j.max_items ?? 12),
+		estimatedTotalCents: Number(j.estimated_total_cents ?? 0),
+		balanceCents: typeof j.balance_cents === "number" ? j.balance_cents : null,
+		covered: typeof j.covered === "boolean" ? j.covered : null,
+	};
+}
+
+export type BatchResult = {
+	id: string;
+	status: string;
+	costCents: number;
+	files: Array<{ prompt: string; file: { bytes: ArrayBuffer; extension: string } }>;
+	failed: number;
+};
+
+const BATCH_POLL_MS = 6000;
+const BATCH_WAIT_MS = 12 * 60 * 1000;
+
+/** Submits a multi-item image or video batch, polls until finished, and downloads each completed file. */
+export async function runBatch(
+	token: string,
+	input: BatchInput,
+	onProgress: (completed: number, total: number, seconds: number) => void,
+): Promise<BatchResult> {
+	const body: Record<string, unknown> = {
+		type: input.type,
+		items: input.prompts.map((prompt) => ({ prompt })),
+		...(input.model ? { model: input.model } : {}),
+		...(input.aspectRatio ? { aspect_ratio: input.aspectRatio } : {}),
+		...(input.maxTotalCents && input.maxTotalCents > 0 ? { max_total_cents: Math.round(input.maxTotalCents) } : {}),
+	};
+	const started = await call(token, "/batches", { method: "POST", body }, "batch");
+	const job = started.json as { id?: string };
+	if (!job.id) throw new GenMagicError("GenMagic did not start the batch. Try again in a moment.");
+	const t0 = Date.now();
+	const fallbackExt = input.type === "video" ? "mp4" : "png";
+	while (Date.now() - t0 < BATCH_WAIT_MS) {
+		await new Promise((r) => window.setTimeout(r, BATCH_POLL_MS));
+		const res = await call(token, `/batches/${encodeURIComponent(job.id)}`, {}, "batch status");
+		const b = res.json as {
+			status?: string;
+			cost_cents?: number;
+			counts?: { total?: number; completed?: number; failed?: number };
+			items?: Array<{ n?: number; status?: string; url?: string }>;
+		};
+		const total = b.counts?.total ?? input.prompts.length;
+		const completed = b.counts?.completed ?? 0;
+		const failed = b.counts?.failed ?? 0;
+		onProgress(completed, total, Math.round((Date.now() - t0) / 1000));
+		if (b.status === "completed" || b.status === "cancelled" || b.status === "waiting_for_credit") {
+			const files: Array<{ prompt: string; file: { bytes: ArrayBuffer; extension: string } }> = [];
+			for (const item of b.items ?? []) {
+				if (item.status === "completed" && item.url) {
+					const idx = typeof item.n === "number" ? item.n - 1 : files.length;
+					const prompt = input.prompts[idx] ?? `item-${files.length + 1}`;
+					files.push({ prompt, file: await download(item.url, fallbackExt) });
+				}
+			}
+			return { id: job.id, status: b.status, costCents: Number(b.cost_cents ?? 0), files, failed };
+		}
+	}
+	throw new GenMagicError("The batch is still running in the background. Completed files will appear in your GenMagic library.", {
+		href: page("/app", "slow-batch"),
+		label: "Open GenMagic",
+	});
 }
 
 const VIDEO_POLL_MS = 6000;
